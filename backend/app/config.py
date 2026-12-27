@@ -15,7 +15,7 @@ class Config:
     GITHUB_CLIENT_SECRET = os.environ.get("GITHUB_CLIENT_SECRET")
     TOKEN_ENCRYPTION_KEY = os.environ.get("TOKEN_ENCRYPTION_KEY")
     JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY")
-    JWT_EXPIRES_MINUTES = 60
+    JWT_EXPIRES_MINUTES = int(os.environ.get("JWT_EXPIRES_MINUTES", "60"))
     COOKIE_SECURE = False
     SOCKETIO_CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")
     SOCKETIO_ASYNC_MODE = os.environ.get("SOCKETIO_ASYNC_MODE", "threading")
@@ -42,6 +42,7 @@ class Config:
     SOCKETIO_USE_QUEUE = os.environ.get("SOCKETIO_USE_QUEUE", "1") == "1"
     FRONTEND_URL = os.environ.get("FRONTEND_URL", "/")
     DEV_LOGIN_ENABLED = os.environ.get("DEV_LOGIN_ENABLED", "0") == "1"
+    
 
 
 class DevelopmentConfig(Config):

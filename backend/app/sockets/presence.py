@@ -102,8 +102,9 @@ def on_presence_list(data=None):
 
     user_id = connected_users.get(request.sid)
     if user_id is None or get_membership(user_id, workspace_id) is None:
-        _subscribe(request.sid, user_id, workspace_id)
         return {"ok": False, "error": "Workspace not found"}
+
+    _subscribe(request.sid, user_id, workspace_id)  # subscribe first, then read
 
     r = get_redis()
     if r is None:
@@ -111,6 +112,7 @@ def on_presence_list(data=None):
     try:
         online = presence_service.online_user_ids(r, str(workspace_id), time.time(), _ttl())
     except redis.RedisError:
+        current_app.logger.exception("presence: could not read online users")
         return {"ok": False, "error": "Presence unavailable"}
     return {"ok": True, "online": online}
 

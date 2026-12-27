@@ -29,14 +29,14 @@ def _extract_token(auth) -> str | None:
 def on_connect(auth):
     token = _extract_token(auth)
     if not token:
-        raise ConnectionRefusedError("authentication required")
+        raise ConnectionRefusedError("unauthorized")
     try:
         claims = decode_token(token)
         user = db.session.get(User, uuid.UUID(claims["sub"]))
     except (jwt.InvalidTokenError, ValueError):
-        raise ConnectionRefusedError("invalid token") from None
+        raise ConnectionRefusedError("unauthorized") from None
     if user is None:
-        raise ConnectionRefusedError("invalid token")
+        raise ConnectionRefusedError("unauthorized")
 
     connected_users[request.sid] = user.id
     metrics.SOCKET_CONNECTIONS.inc()
