@@ -81,9 +81,12 @@ export default function Chat() {
 
   if (loadError) {
     return (
-      <p role="alert" className="error">
-        {loadError}
-      </p>
+      <>
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+        <button onClick={() => window.location.reload()}>Reload</button>
+      </>
     );
   }
   if (workspaces === null) {

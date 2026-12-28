@@ -31,6 +31,7 @@ export class FakeSocket {
     this.sent = [];
     this.responders = {};
     this.connected = false;
+    this.active = false; // true while the client is connected or still trying to (re)connect
   }
 
   on(event, handler) {
@@ -49,14 +50,24 @@ export class FakeSocket {
   }
 
   connect() {
+    this.active = true;
     this.connected = true;
     this.trigger("connect");
     return this;
   }
 
+  // Hung up on purpose: the client does not try again.
   disconnect() {
+    this.active = false;
     this.connected = false;
-    this.trigger("disconnect");
+    this.trigger("disconnect", "io client disconnect");
+    return this;
+  }
+
+  // The connection broke by itself: the real client keeps trying, so `active` stays true.
+  drop() {
+    this.connected = false;
+    this.trigger("disconnect", "transport close");
     return this;
   }
 

@@ -83,7 +83,7 @@ test("after a reconnect the client asks only for what it missed", async () => {
   });
   await screen.findByText("world");
   expect(screen.getByText("● live")).toBeInTheDocument();
-  act(() => socket.disconnect());
+  act(() => socket.drop());
   expect(await screen.findByText("○ reconnecting…")).toBeInTheDocument();
   act(() => socket.connect());
   expect(await screen.findByText("four")).toBeInTheDocument();

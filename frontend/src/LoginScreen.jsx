@@ -14,11 +14,12 @@ function noticeFromUrl() {
 }
 
 export default function LoginScreen() {
-  const { devLogin } = useAuth();
+  const { devLogin, notice: sessionNotice } = useAuth();
   const [notice, setNotice] = useState(noticeFromUrl);
   const [email, setEmail] = useState("");
+  const shown = notice ?? sessionNotice;
 
-  // Tidy the address bar. This updates the browser, not React state.
+  // Tidy the address bar. This updates the browser, not React state...
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has("login_error")) {
       window.history.replaceState({}, "", window.location.pathname);
@@ -37,9 +38,9 @@ export default function LoginScreen() {
   return (
     <main className="center">
       <h1>bantr</h1>
-      {notice && (
+      {shown && (
         <p role="alert" className="error">
-          {notice}
+          {shown}
         </p>
       )}
       <a className="button" href="/auth/github/login">
