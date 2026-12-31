@@ -9,6 +9,51 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create a throwaway environment file
+        run: |
+          cp .env.compose.example .env.compose
+          sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 16)|" .env.compose
+          sed -i "s|^SECRET_KEY=.*|SECRET_KEY=$(openssl rand -hex 32)|" .env.compose
+          sed -i "s|^JWT_SECRET_KEY=.*|JWT_SECRET_KEY=$(openssl rand -hex 32)|" .env.compose
+          sed -i "s|^TOKEN_ENCRYPTION_KEY=.*|TOKEN_ENCRYPTION_KEY=$(python3 -c 'import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())')|" .env.compose
+      - name: Build and start the stack
+        run: docker compose --env-file .env.compose up --build -d --wait
+      - name: Smoke test through the proxy
+        run: |
+          curl -sf http://localhost:8080/health
+          curl -sf http://localhost:8080/ | grep -q '<div id="root">'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/auth/me)" = "401"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/metrics)" = "404"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/auth/dev-login)" = "404"
+      - name: Show logs when something failed
+        if: failure()
+        run: docker compose --env-file .env.compose logs --no-color
+      - name: Stop the stack
+        if: always()
+        run: docker compose --env-file .env.compose down -v
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 15
