@@ -55,6 +55,7 @@ test("other connection errors are retried, not treated as a dead session", async
 test("the badge tells live, reconnecting and offline apart", async () => {
   setup();
   expect(await screen.findByText("● live")).toBeInTheDocument();
+  await screen.findByRole("heading", { name: "# general" }); 
   act(() => socket.drop());
   expect(screen.getByText("○ reconnecting…")).toBeInTheDocument();
   act(() => socket.connect());
